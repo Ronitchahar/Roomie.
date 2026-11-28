@@ -1,0 +1,178 @@
+.flatmate-preferences__card-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.flatmate-preferences__card-actions .roomie-button {
+  min-height: 46px;
+}
+
+.flatmate-preferences__summary {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 0;
+}
+
+.flatmate-preferences__summary > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.2fr);
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(64, 101, 63, 0.1);
+}
+
+.flatmate-preferences__summary dt {
+  color: #74806e;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+}
+
+.flatmate-preferences__summary dd {
+  margin: 0;
+  color: var(--roomie-text);
+  font-size: 13px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.flatmate-preferences__dialog {
+  width: min(480px, calc(100% - 24px));
+  max-height: min(90vh, 780px);
+  padding: 0;
+  border: 1px solid rgba(64, 101, 63, 0.16);
+  border-radius: 22px;
+  background: #fffdf7;
+  color: var(--roomie-text);
+  box-shadow: 0 20px 60px rgba(39, 68, 42, 0.22);
+}
+
+.flatmate-preferences__dialog::backdrop {
+  background: rgba(23, 75, 53, 0.42);
+}
+
+.flatmate-preferences__form {
+  display: grid;
+  gap: 14px;
+  max-height: min(90vh, 780px);
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.flatmate-preferences__form-heading h2 {
+  margin: 0;
+  color: var(--roomie-green);
+  font-size: 21px;
+}
+
+.flatmate-preferences__form-heading p:last-child {
+  margin: 6px 0 0;
+  color: var(--roomie-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.flatmate-preferences__field {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--roomie-green);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+}
+
+.flatmate-preferences__field input,
+.flatmate-preferences__field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid rgba(64, 101, 63, 0.18);
+  border-radius: 12px;
+  background: #fffefa;
+  color: var(--roomie-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.flatmate-preferences__field input:focus-visible,
+.flatmate-preferences__field select:focus-visible {
+  outline: 3px solid rgba(120, 167, 110, 0.55);
+  outline-offset: 2px;
+}
+
+.flatmate-preferences__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+
+.flatmate-preferences__lifestyle {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.flatmate-preferences__lifestyle legend {
+  margin-bottom: 8px;
+  color: var(--roomie-green);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+}
+
+.flatmate-preferences__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.flatmate-preferences__option {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid rgba(64, 101, 63, 0.14);
+  border-radius: var(--radius-pill);
+  background: #fffefa;
+  color: #496647;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.flatmate-preferences__option input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--roomie-green);
+}
+
+.flatmate-preferences__form-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.flatmate-preferences__form-actions .roomie-button {
+  min-height: 46px;
+}
+
+@media (max-width: 380px) {
+  .flatmate-preferences__form {
+    padding: 16px;
+  }
+
+  .flatmate-preferences__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flatmate-preferences__summary > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .flatmate-preferences__summary dd {
+    text-align: left;
+  }
+}

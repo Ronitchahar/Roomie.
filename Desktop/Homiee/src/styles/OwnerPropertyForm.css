@@ -1,0 +1,110 @@
+ .owner-property-form {
+  display: grid;
+  gap: 15px;
+  padding: 18px !important;
+  background: #fffdf7 !important;
+  text-align: left;
+}
+.owner-property-form__heading h2 {
+  margin: 0;
+  color: var(--roomie-green);
+  font-size: 21px;
+}
+.owner-property-form__heading p:last-child {
+  margin: 6px 0 0;
+  color: var(--roomie-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.owner-property-form__field {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--roomie-green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.owner-property-form__field input,
+.owner-property-form__field select,
+.owner-property-form__field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 12px;
+  border: 1px solid rgba(64, 101, 63, .18);
+  border-radius: 12px;
+  background: #fffefa;
+  color: var(--roomie-text);
+  font: inherit;
+  font-size: 13px;
+}
+.owner-property-form__field textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+.owner-property-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.owner-property-form__amenities {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.owner-property-form__amenities legend {
+  margin-bottom: 8px;
+  color: var(--roomie-green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.owner-property-form__amenities > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.owner-property-form__amenities label {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid rgba(64, 101, 63, .14);
+  border-radius: 999px;
+  background: #f8f6ec;
+  color: #496647;
+  font-size: 12px;
+}
+.owner-property-form__amenities input {
+  accent-color: var(--roomie-green);
+}
+.owner-property-form__rules {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 15px;
+  background: #f3f5e8;
+}
+.owner-property-form__rules .role-home__eyebrow {
+  margin: 0;
+}
+.owner-property-form__error {
+  margin: 0;
+  color: #a13d36;
+  font-size: 13px;
+}
+.owner-property-form__actions {
+  display: grid;
+  gap: 8px;
+}
+.owner-property-form__actions .roomie-button {
+  min-height: 48px;
+}
+@media (max-width: 360px) {
+  .owner-property-form__grid { grid-template-columns: 1fr; }
+}
+
+.property-image-previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.property-image-previews>div{position:relative;width:74px;height:66px}.property-image-previews img{width:100%;height:100%;object-fit:cover;border-radius:10px}.property-image-previews button{position:absolute;right:3px;top:3px;border:0;border-radius:50%;background:#fff;color:#174b35;width:22px;height:22px;cursor:pointer}.owner-listing__actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.owner-listing__image{width:100%;max-height:190px;object-fit:cover;border-radius:14px;margin:10px 0}
