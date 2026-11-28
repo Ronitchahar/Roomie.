@@ -1,0 +1,212 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--forest);
+  font-size: var(--font-size-brand);
+  font-weight: 850;
+  letter-spacing: 0.07em;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 32px;
+  fill: none;
+  stroke: var(--roomie-green-accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brand-window {
+  fill: #80a96d;
+  stroke: none;
+}
+
+.choice-card {
+  --card-bg: #eff2df;
+  min-height: 76px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgba(64, 101, 63, 0.06);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  color: var(--forest);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 16px rgba(39, 68, 42, 0.035);
+  animation: rise-in 600ms calc(220ms + var(--choice-index) * 90ms) both;
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.choice-card:nth-child(2) {
+  --card-bg: #f5f0e2;
+}
+
+.choice-card:nth-child(3) {
+  --card-bg: #edf2e2;
+}
+
+.choice-card:focus-visible {
+  outline: 3px solid #78a76e;
+  outline-offset: 3px;
+}
+
+.choice-card:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) {
+  .choice-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(39, 68, 42, 0.1);
+  }
+}
+
+.choice-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.56);
+  color: var(--roomie-green-accent);
+}
+
+.choice-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.choice-text {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+
+.choice-title {
+  font-size: var(--font-size-card);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.choice-description {
+  color: var(--roomie-text-subtle);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+}
+
+.choice-arrow {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-height: 760px) {
+  .choice-card {
+    min-height: 68px;
+  }
+}
+
+@media (max-width: 360px) {
+  .choice-card {
+    gap: 11px;
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .choice-description {
+    font-size: 10px;
+  }
+}
+
+.roomie-card {
+  margin: auto 0;
+  padding: 30px 22px;
+  border: 1px solid rgba(64, 101, 63, 0.1);
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 12px 32px rgba(39, 68, 42, 0.07);
+  text-align: center;
+  animation: rise-in 650ms both;
+}
+
+.roomie-button {
+  width: 100%;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.roomie-button--primary {
+  background: var(--roomie-green);
+  color: #fffdf6;
+}
+
+.roomie-button--secondary {
+  border: 1px solid var(--roomie-green-accent);
+  background: var(--roomie-cream);
+  color: var(--roomie-green);
+}
+
+.back-button {
+  margin-top: 26px;
+}
+
+.roomie-button svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.roomie-button:focus-visible {
+  outline: 3px solid #78a76e;
+  outline-offset: 3px;
+}
+
+.roomie-button:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) {
+  .roomie-button--primary:hover {
+    background: #286344;
+  }
+
+  .roomie-button--secondary:hover {
+    background: var(--roomie-green-soft);
+  }
+}
+
+.discovery-filter-toggle {
+  width: auto;
+  min-height: 42px;
+  align-self: flex-start;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+}
