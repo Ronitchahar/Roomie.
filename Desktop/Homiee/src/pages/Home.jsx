@@ -1,13 +1,16 @@
 import Header from '../components/Header.jsx'
+import ProfileCompletionLink from '../components/ProfileCompletionLink.jsx'
 import UserOptionCard from '../components/UserOptionCard.jsx'
+import { Card, Chip } from '../components/ui/index.js'
 import '../styles/Home.css'
 import '../styles/components.css'
 
 const choices = [
   {
     title: 'Find a Flat',
-    description: 'Explore rooms and homes to rent',
+    description: 'Explore verified rooms and homes to rent',
     screen: 'flats',
+    badge: 'Listings',
     icon: (
       <>
         <path d="m3 10 9-7 9 7" />
@@ -17,8 +20,9 @@ const choices = [
   },
   {
     title: 'Find Flatmates',
-    description: 'Meet people to make a place home',
-    screen: 'flatmates',
+    description: 'Match with people who share your lifestyle',
+    screen: 'flatmateDiscovery',
+    badge: 'Discovery',
     icon: (
       <>
         <circle cx="9" cy="8" r="3" />
@@ -29,8 +33,9 @@ const choices = [
   },
   {
     title: 'List Property',
-    description: 'Find the right people for your place',
+    description: 'Find the right tenants for your place',
     screen: 'property',
+    badge: 'Owner',
     icon: (
       <>
         <rect x="4" y="3" width="16" height="18" rx="2" />
@@ -93,41 +98,54 @@ function WelcomeIllustration() {
   )
 }
 
-function Home({ onSelect, role, onLogout }) {
+function Home({ onSelect, role, userId, profile, profileCompletion, profileCompletionDismissed, onDismissProfileCompletion, onProfile, onChat, unreadChatCount }) {
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0] || ''
+  const userLocation = profile?.location?.trim() || ''
+  const visibleChoices = choices.filter((choice) => role === 'flat_owner' ? choice.screen === 'property' : choice.screen !== 'property')
+
   return (
     <main className="welcome-screen">
       <div className="welcome-content">
-        <Header />
+        <Header userId={userId} profile={profile} onProfile={onProfile} onChat={onChat} unreadChatCount={unreadChatCount} />
+        <ProfileCompletionLink completion={profileCompletion} dismissed={profileCompletionDismissed} onProfile={onProfile} onDismiss={onDismissProfileCompletion} />
 
         <section className="intro" aria-labelledby="welcome-title">
-          <p className="eyebrow">A better way to feel at home</p>
-          <h1 id="welcome-title">
+          <div className="home-greeting-row">
+            <p className="eyebrow">{firstName ? `Welcome back, ${firstName}` : 'Welcome to ROOMIE'}</p>
+            {userLocation && <Chip variant="accent">{userLocation}</Chip>}
+          </div>
+          <h1 className="t-display" id="welcome-title">
             Find your place.
             <br />
             <span>Find your people.</span>
           </h1>
           <p className="intro-copy">
-            The right home starts with the right people.
-            <br className="desktop-break" /> Let’s find yours.
+            Homes and flatmates curated around how you actually live.
           </p>
         </section>
 
-        <div className="illustration-wrap">
-          <WelcomeIllustration />
-        </div>
+        <Card className="home-hero-card" padding="sm" variant="elevated">
+          <div className="illustration-wrap">
+            <WelcomeIllustration />
+          </div>
+        </Card>
 
-        <section className="choices" aria-label="Choose how to get started">
-          {choices.filter((choice) => role === 'flat_owner' ? choice.screen === 'property' : choice.screen !== 'property').map((choice, index) => (
-            <UserOptionCard
-              choice={choice}
-              index={index}
-              key={choice.title}
-              onSelect={onSelect}
-            />
-          ))}
+        <section className="home-actions" aria-label="Choose how to get started">
+          <div className="home-actions__heading">
+            <h2 className="t-h3">Get started</h2>
+            <span className="t-xs t-muted">{role === 'flat_owner' ? 'Owner workspace' : 'Seeker tools'}</span>
+          </div>
+          <div className="choices">
+            {visibleChoices.map((choice, index) => (
+              <UserOptionCard
+                choice={choice}
+                index={index}
+                key={choice.title}
+                onSelect={onSelect}
+              />
+            ))}
+          </div>
         </section>
-
-        <footer className="welcome-footer">Find your place. Find your people. {onLogout && <button className="roomie-logout" type="button" onClick={onLogout}>Sign out</button>}</footer>
       </div>
     </main>
   )

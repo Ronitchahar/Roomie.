@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Logo from './Logo.jsx'
 import Button from './Button.jsx'
 import { supabase } from '../lib/supabase.js'
-import { getUserFacingAuthError } from '../utils/authErrors.js'
+import { getUserFacingAuthError, logDevError, SERVICE_UNAVAILABLE_MESSAGE } from '../utils/authErrors.js'
 import './AuthGate.css'
 
 export default function ResetPassword({ onDone }) {
@@ -16,15 +16,17 @@ export default function ResetPassword({ onDone }) {
   async function submit(event) {
     event.preventDefault()
     setError(''); setMessage('')
-    if (password.length < 6) { setError('Password must be at least 6 characters.'); return }
-    if (password !== confirm) { setError('Passwords do not match.'); return }
+    if (!supabase) { setError(SERVICE_UNAVAILABLE_MESSAGE); return }
+    if (password.length < 6) { setError('Password must be at least 6 characters long.'); return }
+    if (password !== confirm) { setError('The passwords do not match.'); return }
     setBusy(true)
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password })
       if (updateError) throw updateError
-      setMessage('Password updated. Taking you to ROOMIE…')
+      setMessage('Your password has been updated. ROOMIE is opening…')
       setTimeout(onDone, 900)
     } catch (err) {
+      logDevError('password reset update', err)
       setError(getUserFacingAuthError(err))
     } finally {
       setBusy(false)

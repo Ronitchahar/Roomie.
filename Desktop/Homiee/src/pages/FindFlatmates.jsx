@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import Button from '../components/Button.jsx'
-import Card from '../components/Card.jsx'
+import { BottomSheet, Button, EmptyState, Skeleton } from '../components/ui/index.js'
 import FlatmateCard from '../components/FlatmateCard.jsx'
 import FlatmateFilters from '../components/FlatmateFilters.jsx'
 import RoleHomeLayout from '../components/RoleHomeLayout.jsx'
+import { registerBackHandler } from '../utils/backNavigation.js'
 import SwipeDeck from '../components/SwipeDeck.jsx'
-import { listFlatmates } from '../services/roomieApi.js'
-import { FLATMATE_LIFESTYLE_OPTIONS, matchesFlatmatePreferences } from '../utils/flatmatePreferences.js'
+import { getOrCreateFlatmateConversation, listFlatmates } from '../services/roomieApi.js'
+import { FLATMATE_LIFESTYLE_OPTIONS } from '../utils/flatmatePreferences.js'
+import { getUserFacingError, logDevError } from '../utils/authErrors.js'
 import '../styles/FindFlatmates.css'
 
 const DEFAULT_FILTERS = {
@@ -26,28 +27,49 @@ function matchesBudget(budget, range) {
 function FindFlatmates({
   role,
   userId,
+  profile,
+  onProfile,
   onBack,
-  onLogout,
+  onChat,
+  unreadChatCount,
   onNavigate,
   savedFlatmateIds,
   onToggleSavedFlatmate,
-  flatmatePreferences,
 }) {
   const [profiles, setProfiles] = useState([])
   const [loadingProfiles, setLoadingProfiles] = useState(true)
+  const [chatStartingId, setChatStartingId] = useState(null)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMoreProfiles, setHasMoreProfiles] = useState(true)
   const [profileError, setProfileError] = useState('')
   useEffect(() => {
     let active = true
-    listFlatmates().then((data) => { if (active) setProfiles(data) })
-      .catch((error) => { if (active) setProfileError(error.message || 'Could not load profiles') })
+    listFlatmates({ offset: 0 }).then((data) => {
+      if (active) {
+        setProfiles(data)
+        setHasMoreProfiles(data.length === 50)
+      }
+    })
+      .catch((error) => {
+        logDevError('flatmates list fetch', error)
+        if (active) setProfileError(getUserFacingError(error, 'Profiles could not be loaded. Please try again in a moment.'))
+      })
       .finally(() => { if (active) setLoadingProfiles(false) })
     return () => { active = false }
   }, [])
   const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, lifestyle: [] })
   const [appliedFilters, setAppliedFilters] = useState({ ...DEFAULT_FILTERS, lifestyle: [] })
-  const [viewMode, setViewMode] = useState('discovery')
   const [discoveryIndex, setDiscoveryIndex] = useState(0)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [focusSearchInFilters, setFocusSearchInFilters] = useState(false)
+  const [savedProfilesOpen, setSavedProfilesOpen] = useState(false)
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      return localStorage.getItem('roomie-flatmate-view') === 'list' ? 'list' : 'discovery'
+    } catch {
+      return 'discovery'
+    }
+  })
 
   function applyFilters(event) {
     event.preventDefault()
@@ -64,124 +86,238 @@ function FindFlatmates({
     setFiltersOpen(false)
   }
 
-  const filteredProfiles = profiles.filter((profile) => profile.id !== userId).filter((profile) => {
-    const locationMatches = `${profile.name} ${profile.location}`
+  const filteredProfiles = profiles.filter((member) => member.id !== userId).filter((member) => {
+    const locationMatches = `${member.name} ${member.location}`
       .toLowerCase()
       .includes(appliedFilters.location.trim().toLowerCase())
     const occupationMatches = appliedFilters.occupation === 'any'
-      || profile.occupationGroup === appliedFilters.occupation
+      || member.occupationGroup === appliedFilters.occupation
     const lifestyleMatches = appliedFilters.lifestyle.every((preference) => (
-      profile.lifestyle.includes(preference)
+      member.lifestyle.includes(preference)
     ))
 
     return locationMatches
       && occupationMatches
-      && matchesBudget(profile.budget, appliedFilters.budget)
+      && matchesBudget(member.budget, appliedFilters.budget)
       && lifestyleMatches
-      && matchesFlatmatePreferences(profile, flatmatePreferences)
   })
 
-  function openProfile(profile) {
+  const profilesWithCompatibility = filteredProfiles
+    .slice()
+    .sort((left, right) => (
+      right.compatibilityScore - left.compatibilityScore
+      || left.id.localeCompare(right.id)
+    ))
+
+  const activeFilterCount =
+    (appliedFilters.location.trim() ? 1 : 0) +
+    (appliedFilters.budget !== 'any' ? 1 : 0) +
+    (appliedFilters.occupation !== 'any' ? 1 : 0) +
+    appliedFilters.lifestyle.length
+
+  async function startChat(member) {
+    if (chatStartingId) return
+    setChatStartingId(member.id)
+    setProfileError('')
+    try {
+      const conversationId = await getOrCreateFlatmateConversation(member.id)
+      if (conversationId) onChat({
+        conversation_id: conversationId,
+        participant_id: member.id,
+        participant_name: member.name,
+        participant_avatar_url: member.avatarUrl || null,
+        participant_profile: {
+          participant_id: member.id,
+          full_name: member.name,
+          avatar_url: member.avatarUrl || null,
+          bio: member.bio || '',
+          role: 'flat_seeker',
+          location: member.location || '',
+          occupation: member.occupation || '',
+          occupation_type: member.occupationType || 'any',
+          budget: member.budget || 0,
+          age: member.age ?? null,
+          gender: member.gender || null,
+          work_status: member.workStatus || null,
+          work_routine: member.workRoutine || null,
+          company: member.company || null,
+          preferences: { lifestyle: member.lifestyle || [] },
+          property_id: null,
+          property_title: 'Flatmate chat',
+          property_location: null,
+          property_type: null,
+        },
+      })
+      else throw new Error('Conversation ID was not returned.')
+    } catch (error) {
+      logDevError('flatmate conversation create', error)
+      setProfileError(getUserFacingError(error, 'Could not start the chat. Please try again.'))
+    } finally {
+      setChatStartingId(null)
+    }
+  }
+
+  function openProfile(member) {
     onNavigate({
       eyebrow: 'ROOMIE PROFILE',
-      title: profile.name,
-      description: profile.bio,
+      title: member.name,
+      description: member.bio,
       items: [
-
-        `Occupation / study: ${profile.occupation}`,
-        `Preferred location: ${profile.location}`,
-        `Monthly budget: ₹${profile.budget.toLocaleString('en-IN')}`,
-        `Lifestyle: ${profile.lifestyle.join(', ')}`,
+        `Occupation / study: ${member.occupation}`,
+        `Current city: ${member.location}`,
+        ...(member.workStatus ? [`Status: ${member.workStatus}`] : []),
+        ...(member.workRoutine ? [`Work/study routine: ${member.workRoutine}`] : []),
+        ...(member.company ? [`Company / organization: ${member.company}`] : []),
+        `Monthly budget: ₹${member.budget.toLocaleString('en-IN')}`,
+        `Lifestyle: ${member.lifestyle.join(', ')}`,
       ],
       notice: 'This profile is shared by a ROOMIE member.',
       backLabel: 'Back to profiles',
+      actionLabel: 'Message',
+      onAction: () => startChat(member),
     })
   }
 
-  function decideOnProfile(action, profile) {
-    if (action === 'interested' && !savedFlatmateIds.includes(profile.id)) {
-      onToggleSavedFlatmate(profile.id)
+  function decideOnProfile(action, member) {
+    if (action === 'interested' && !savedFlatmateIds.includes(member.id)) {
+      onToggleSavedFlatmate(member.id)
     }
 
     setDiscoveryIndex((current) => current + 1)
   }
 
+  async function loadMoreProfiles() {
+    if (loadingMore || !hasMoreProfiles) return
+    setLoadingMore(true)
+    try {
+      const data = await listFlatmates({ offset: profiles.length })
+      setProfiles((current) => [...current, ...data])
+      setHasMoreProfiles(data.length === 50)
+    } catch (error) {
+      logDevError('flatmates additional profiles fetch', error)
+      setProfileError(getUserFacingError(error, 'More profiles could not be loaded.'))
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+
   return (
-    <RoleHomeLayout onLogout={onLogout} backLabel="Flatmate home" onBack={onBack} role={role}>
-      <section className="role-home__intro">
-        <p className="role-home__eyebrow">FLATMATE DISCOVERY</p>
-        <h1>Find your kind of people</h1>
-        <p className="role-home__body">Discover members looking for a compatible flatshare.</p>
-      </section>
-
-      <Button
-        className="discovery-filter-toggle"
-        variant="secondary"
-        aria-expanded={filtersOpen}
-        onClick={() => setFiltersOpen((open) => !open)}
-      >
-        {filtersOpen ? 'Hide filters' : 'Filter flatmates'}
-      </Button>
-      {filtersOpen && (
-        <FlatmateFilters
-          filters={filters}
-          lifestyleOptions={FLATMATE_LIFESTYLE_OPTIONS}
-          onChange={setFilters}
-          onClear={clearFilters}
-          onSubmit={applyFilters}
-        />
-      )}
-
-      <section className="role-home__section" aria-labelledby="flatmate-discovery-title">
-        <div className="flatmate-discovery__heading">
+    <RoleHomeLayout role={role} userId={userId} profile={profile} onProfile={onProfile} onChat={onChat} unreadChatCount={unreadChatCount} backLabel="Back" onBack={onBack}>
+      <section className="discovery-sticky-header" aria-label="Find flatmates header">
+        <div className="discovery-header__top">
           <div>
-            <p className="role-home__eyebrow">ROOMIE MEMBERS</p>
-            <h2 id="flatmate-discovery-title">People to meet</h2>
-            <p className="flatmate-discovery__count" aria-live="polite">
-              {filteredProfiles.length} {filteredProfiles.length === 1 ? 'profile' : 'profiles'}
-              {' · '}{savedFlatmateIds.length} saved
+            <h1 className="discovery-header__title">Find flatmates</h1>
+            <p className="discovery-header__count" aria-live="polite">
+              <span>{filteredProfiles.length} {filteredProfiles.length === 1 ? 'profile' : 'profiles'}</span>
+              <button
+                className="discovery-saved-count"
+                aria-label={`Open ${savedFlatmateIds.length} saved profiles`}
+                onClick={() => setSavedProfilesOpen(true)}
+                type="button"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" />
+                </svg>
+                <span>{savedFlatmateIds.length} saved</span>
+              </button>
             </p>
           </div>
-          <div className="flatmate-discovery__view-switch" role="group" aria-label="Flatmate view">
-            <Button
+          <div className="discovery-view-switch" role="group" aria-label="Flatmate view">
+            <button
               aria-pressed={viewMode === 'list'}
-              className="flatmate-discovery__view-button"
-              onClick={() => setViewMode('list')}
-              variant={viewMode === 'list' ? 'primary' : 'secondary'}
+              className={`discovery-view-switch__btn${viewMode === 'list' ? ' is-active' : ''}`}
+              onClick={() => {
+                setViewMode('list')
+                try { localStorage.setItem('roomie-flatmate-view', 'list') } catch {}
+              }}
+              type="button"
             >
               List
-            </Button>
-            <Button
+            </button>
+            <button
               aria-pressed={viewMode === 'discovery'}
-              className="flatmate-discovery__view-button"
+              className={`discovery-view-switch__btn${viewMode === 'discovery' ? ' is-active' : ''}`}
               onClick={() => {
                 setDiscoveryIndex(0)
                 setViewMode('discovery')
+                try { localStorage.setItem('roomie-flatmate-view', 'discovery') } catch {}
               }}
-              variant={viewMode === 'discovery' ? 'primary' : 'secondary'}
+              type="button"
             >
-              Discover
-            </Button>
+              Swipe
+            </button>
           </div>
         </div>
 
-        {loadingProfiles ? <Card className='role-home__card'><p>Loading ROOMIE profiles…</p></Card> : profileError ? <Card className='role-home__card'><p role='alert'>{profileError}</p></Card> : filteredProfiles.length === 0 ? (
-          <Card className="role-home__card flatmate-discovery__empty">
-            <h3>No flatmates match these filters</h3>
-            <p>Try clearing search filters or update your saved preferences from Flatmate Home.</p>
-            <Button onClick={clearFilters} variant="secondary">Clear filters</Button>
-            <Button onClick={onBack} variant="secondary">Edit saved preferences</Button>
-          </Card>
+        <div className="discovery-controls">
+          <button
+            className={`discovery-search-chip${appliedFilters.location.trim() ? ' has-value' : ''}`}
+            onClick={() => {
+              setFocusSearchInFilters(true)
+              setFiltersOpen(true)
+            }}
+            type="button"
+          >
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="m13.2 13.2 3.3 3.3" strokeLinecap="round" />
+            </svg>
+            <span>{appliedFilters.location.trim() ? appliedFilters.location : 'Search name or location'}</span>
+          </button>
+
+          <button
+            aria-expanded={filtersOpen}
+            className={`discovery-filter-btn${activeFilterCount > 0 ? ' has-active' : ''}`}
+            onClick={() => {
+              setFocusSearchInFilters(false)
+              setFiltersOpen(true)
+            }}
+            type="button"
+          >
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 5h14M6 10h8M8.5 15h3" />
+            </svg>
+            <span>Filters</span>
+            {activeFilterCount > 0 && <span className="discovery-filter-badge">{activeFilterCount}</span>}
+          </button>
+        </div>
+        {profileError && (
+          <p className="discovery-chat-error" role="alert">{profileError}</p>
+        )}
+      </section>
+
+      <section className="role-home__section" aria-label="Flatmate profiles">
+        {loadingProfiles ? (
+          <div className="discovery-list" aria-busy="true" aria-label="Loading flatmate profiles">
+            <Skeleton variant="card" />
+            <Skeleton variant="card" />
+          </div>
+        ) : profileError ? (
+          <EmptyState
+            description={profileError}
+            icon="!"
+            title="Could not load profiles"
+          />
+        ) : filteredProfiles.length === 0 ? (
+          <EmptyState
+            action={{ label: 'Clear filters', onClick: clearFilters, variant: 'secondary' }}
+            description="Try clearing search filters or update your saved preferences from Flatmate Home."
+            icon="♡"
+            secondaryAction={{ label: 'Edit saved preferences', onClick: onBack, variant: 'ghost' }}
+            title="No flatmates match these filters"
+          />
         ) : viewMode === 'list' ? (
-          <div className="flatmate-discovery__profile-list">
-            {filteredProfiles.map((profile) => (
+          <div className="discovery-list">
+            {profilesWithCompatibility.map((member) => (
               <FlatmateCard
-                isSaved={savedFlatmateIds.includes(profile.id)}
-                key={profile.id}
+                isSaved={savedFlatmateIds.includes(member.id)}
+                key={member.id}
+                messageLoading={chatStartingId === member.id}
                 mode="list"
                 onToggleSave={onToggleSavedFlatmate}
                 onView={openProfile}
-                profile={profile}
+                onMessage={startChat}
+                profile={member}
               />
             ))}
           </div>
@@ -190,22 +326,78 @@ function FindFlatmates({
             activeIndex={discoveryIndex}
             emptyDescription="You have browsed every matching flatmate."
             emptyTitle="You're all caught up"
-            items={filteredProfiles}
+            items={profilesWithCompatibility}
             onDecision={decideOnProfile}
             onReset={() => setDiscoveryIndex(0)}
-            renderCard={(profile, isDeckPreview) => (
+            renderCard={(member, isDeckPreview) => (
               <FlatmateCard
                 isDeckPreview={isDeckPreview}
-                isSaved={savedFlatmateIds.includes(profile.id)}
+                isSaved={savedFlatmateIds.includes(member.id)}
+                messageLoading={chatStartingId === member.id}
                 mode="discovery"
                 onToggleSave={onToggleSavedFlatmate}
                 onView={openProfile}
-                profile={profile}
+                onMessage={startChat}
+                profile={member}
               />
             )}
           />
         )}
       </section>
+
+      {!loadingProfiles && !profileError && hasMoreProfiles && (
+        <div className="discovery-load-more">
+          <Button disabled={loadingMore} onClick={() => void loadMoreProfiles()} variant="secondary">
+            {loadingMore ? 'Loading…' : 'Load more profiles'}
+          </Button>
+        </div>
+      )}
+
+      <BottomSheet
+        eyebrow="Saved"
+        onClose={() => setSavedProfilesOpen(false)}
+        open={savedProfilesOpen}
+        registerBackHandler={registerBackHandler}
+        title="Saved profiles"
+      >
+        {savedFlatmateIds.length === 0 ? (
+          <EmptyState compact description="Profiles you save will appear here." icon="♡" title="No saved profiles" />
+        ) : (
+          <div className="discovery-list discovery-list--saved">
+            {profiles
+              .filter((member) => savedFlatmateIds.includes(member.id))
+              .map((member) => (
+                <FlatmateCard
+                  isSaved
+                  key={member.id}
+                  messageLoading={chatStartingId === member.id}
+                  mode="list"
+                  onToggleSave={onToggleSavedFlatmate}
+                  onView={openProfile}
+                  onMessage={startChat}
+                  profile={member}
+                />
+              ))}
+          </div>
+        )}
+      </BottomSheet>
+
+      <BottomSheet
+        eyebrow="Filters"
+        onClose={() => setFiltersOpen(false)}
+        open={filtersOpen}
+        registerBackHandler={registerBackHandler}
+        title="Find a good fit"
+      >
+        <FlatmateFilters
+          autoFocusLocation={focusSearchInFilters}
+          filters={filters}
+          lifestyleOptions={FLATMATE_LIFESTYLE_OPTIONS}
+          onChange={setFilters}
+          onClear={clearFilters}
+          onSubmit={applyFilters}
+        />
+      </BottomSheet>
     </RoleHomeLayout>
   )
 }

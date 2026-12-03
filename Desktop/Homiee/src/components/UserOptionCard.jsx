@@ -15,9 +15,11 @@ function UserOptionCard({ choice, index, onSelect }) {
         <span className="choice-title">{choice.title}</span>
         <span className="choice-description">{choice.description}</span>
       </span>
-      <svg className="choice-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M4.5 12h14m-6-6 6 6-6 6" />
-      </svg>
+      <span className="choice-arrow-wrap" aria-hidden="true">
+        <svg className="choice-arrow" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12h14m-6-6 6 6-6 6" />
+        </svg>
+      </span>
     </button>
   )
 }

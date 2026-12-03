@@ -51,12 +51,36 @@ export const FLATMATE_PREFERENCE_OPTIONS = {
     { value: 'tidy', label: 'Tidy shared spaces' },
     { value: 'relaxed', label: 'Relaxed about tidiness' },
   ],
+  foodPreference: [
+    { value: 'any', label: 'Flexible' },
+    { value: 'vegetarian', label: 'Vegetarian' },
+    { value: 'vegan', label: 'Vegan' },
+    { value: 'non-vegetarian', label: 'Non-vegetarian' },
+  ],
+  socialStyle: [
+    { value: 'any', label: 'Balanced' },
+    { value: 'quiet', label: 'Quiet / reserved' },
+    { value: 'social', label: 'Social' },
+  ],
+  guests: [
+    { value: 'any', label: 'No preference' },
+    { value: 'rare', label: 'Rarely' },
+    { value: 'occasional', label: 'Occasionally' },
+    { value: 'frequent', label: 'Frequently' },
+  ],
+  workFromHome: [
+    { value: 'any', label: 'Flexible' },
+    { value: 'hybrid', label: 'Hybrid' },
+    { value: 'full-time', label: 'Usually at home' },
+    { value: 'office', label: 'Usually outside' },
+  ],
 }
 
 export function createDefaultFlatmatePreferences() {
   return {
     budget: 'any',
     location: '',
+    preferredLocalities: [],
     occupationType: 'any',
     smoking: 'any',
     alcohol: 'any',
@@ -64,6 +88,10 @@ export function createDefaultFlatmatePreferences() {
     sleepSchedule: 'any',
     quietHours: 'any',
     cleanliness: 'any',
+    foodPreference: 'any',
+    socialStyle: 'any',
+    guests: 'any',
+    workFromHome: 'any',
     lifestyle: [],
   }
 }
@@ -76,8 +104,13 @@ function matchesBudget(budget, range) {
 }
 
 export function matchesFlatmatePreferences(profile, preferences) {
-  const location = preferences.location.trim().toLowerCase()
-  const locationMatches = !location || profile.location.toLowerCase().includes(location)
+  const preferredLocations = [
+    preferences.location,
+    ...(Array.isArray(preferences.preferredLocalities) ? preferences.preferredLocalities : []),
+  ].map((location) => location.trim().toLowerCase()).filter(Boolean)
+  const profileLocation = (profile.location || '').toLowerCase()
+  const locationMatches = !preferredLocations.length
+    || preferredLocations.some((location) => profileLocation.includes(location))
   const occupationMatches = preferences.occupationType === 'any'
     || profile.occupationType === preferences.occupationType
   const smokingMatches = preferences.smoking === 'any'

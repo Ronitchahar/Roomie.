@@ -1,5 +1,5 @@
-import Button from './Button.jsx'
-import Card from './Card.jsx'
+import { useState } from 'react'
+import { Button, Card, Chip, Skeleton } from './ui/index.js'
 
 const HAIR_SHAPES = {
   waves: 'M137 76c-8-35 13-59 46-59 31 0 47 20 42 58-8-2-17-11-21-22-17 13-40 19-67 18z',
@@ -12,34 +12,65 @@ function FlatmateCard({
   isSaved,
   onToggleSave,
   onView,
+  onMessage,
+  messageLoading = false,
   mode = 'list',
   isDeckPreview = false,
 }) {
+  const [loadedUrl, setLoadedUrl] = useState('')
+  const imageLoaded = Boolean(profile.avatarUrl) && loadedUrl === profile.avatarUrl
+  const rawScore = profile.compatibilityScore ?? profile.matchScore
+  const hasScore = rawScore !== undefined && rawScore !== null && Number.isFinite(Number(rawScore))
+  const clampedScore = hasScore ? Math.max(0, Math.min(100, Math.round(Number(rawScore)))) : null
+  const displayName = profile.age ? `${profile.name}, ${profile.age}` : profile.name
+
   return (
     <Card
       as="article"
-      className={`flatmate-profile flatmate-profile--${profile.tone} flatmate-profile--${mode}`}
+      className={[
+        'discovery-card',
+        mode === 'discovery' ? 'discovery-card--deck flatmate-profile--discovery' : '',
+        `flatmate-profile--${profile.tone || 'sage'}`,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      padding="none"
+      variant="elevated"
       aria-hidden={isDeckPreview || undefined}
     >
       <div className="flatmate-profile__portrait">
-        {profile.avatarUrl ? <img className="flatmate-profile__avatar" src={profile.avatarUrl} alt={profile.name + " profile"} /> : <svg
-          viewBox="0 0 360 170"
-          role="img"
-          aria-label={`Profile illustration for ${profile.name}`}
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <circle className="flatmate-profile__sun" cx="276" cy="42" r="30" />
-          <path className="flatmate-profile__backdrop" d="M0 137c44-17 72-8 119-13 57-7 83-22 135-9 42 10 69 7 106-8v63H0z" />
-          <path className="flatmate-profile__body" d="M87 170c7-37 34-56 93-56s85 19 93 56z" />
-          <path className="flatmate-profile__neck" d="M157 111h46v29h-46z" />
-          <ellipse className="flatmate-profile__face" cx="180" cy="77" rx="43" ry="48" />
-          <path className="flatmate-profile__hair" d={HAIR_SHAPES[profile.portraitStyle] || HAIR_SHAPES.waves} />
-          <path className="flatmate-profile__features" d="M164 81h1m29 0h1m-15 18c5 4 11 4 16 0" />
-        </svg>}
-        <span className="flatmate-profile__demo-label">ROOMIE MEMBER</span>
+        {profile.avatarUrl ? (
+          <>
+            {!imageLoaded && <Skeleton className="flatmate-profile__skeleton" height="100%" variant="rect" />}
+            <img
+              alt={`${profile.name} profile`}
+              className={`flatmate-profile__avatar${imageLoaded ? '' : ' is-loading'}`}
+              onError={() => setLoadedUrl(profile.avatarUrl)}
+              onLoad={() => setLoadedUrl(profile.avatarUrl)}
+              src={profile.avatarUrl}
+            />
+          </>
+        ) : (
+          <svg
+            viewBox="0 0 360 170"
+            role="img"
+            aria-label={`Profile illustration for ${profile.name}`}
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <circle className="flatmate-profile__sun" cx="276" cy="42" r="30" />
+            <path className="flatmate-profile__backdrop" d="M0 137c44-17 72-8 119-13 57-7 83-22 135-9 42 10 69 7 106-8v63H0z" />
+            <path className="flatmate-profile__body" d="M87 170c7-37 34-56 93-56s85 19 93 56z" />
+            <path className="flatmate-profile__neck" d="M157 111h46v29h-46z" />
+            <ellipse className="flatmate-profile__face" cx="180" cy="77" rx="43" ry="48" />
+            <path className="flatmate-profile__hair" d={HAIR_SHAPES[profile.portraitStyle] || HAIR_SHAPES.waves} />
+            <path className="flatmate-profile__features" d="M164 81h1m29 0h1m-15 18c5 4 11 4 16 0" />
+          </svg>
+        )}
+        <div className="flatmate-profile__scrim" aria-hidden="true" />
+        <span className="flatmate-profile__member-pill">ROOMIE MEMBER</span>
         {!isDeckPreview && (
           <button
-            className="flatmate-profile__favorite"
+            className="discovery-fav-btn"
             type="button"
             aria-label={isSaved ? `Remove ${profile.name} from favorites` : `Save ${profile.name} to favorites`}
             aria-pressed={isSaved}
@@ -50,35 +81,77 @@ function FlatmateCard({
             </svg>
           </button>
         )}
+        <div className="flatmate-profile__portrait-overlay">
+          <div className="flatmate-profile__identity-on-photo">
+            <h3>{displayName}</h3>
+            {profile.occupation && <p className="flatmate-profile__occupation-on-photo">{profile.occupation}</p>}
+          </div>
+          {clampedScore !== null && (
+            <div
+              aria-label={`${clampedScore}% compatibility`}
+              className="flatmate-profile__score-ring"
+              style={{ '--score-pct': clampedScore }}
+            >
+              {clampedScore}%
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="flatmate-profile__content">
-        <div className="flatmate-profile__name-row">
-          <h3>{profile.name}</h3>
-          <span className="flatmate-profile__age">ROOMIE</span>
-        </div>
-        <p className="flatmate-profile__occupation">{profile.occupation}</p>
         <dl className="flatmate-profile__details">
           <div>
-            <dt>Preferred location</dt>
-            <dd>{profile.location}</dd>
+            <dt>Current city</dt>
+            <dd>{profile.location || 'Flexible'}</dd>
           </div>
+          {profile.workStatus && (
+            <div>
+              <dt>Status</dt>
+              <dd>{profile.workStatus}</dd>
+            </div>
+          )}
+          {profile.workRoutine && (
+            <div>
+              <dt>Work/study routine</dt>
+              <dd>{profile.workRoutine}</dd>
+            </div>
+          )}
+          {profile.company && (
+            <div>
+              <dt>Company / organization</dt>
+              <dd>{profile.company}</dd>
+            </div>
+          )}
+          {profile.gender && (
+            <div>
+              <dt>Gender</dt>
+              <dd>{profile.gender}</dd>
+            </div>
+          )}
           <div>
             <dt>Monthly budget</dt>
-            <dd>₹{Number(profile.budget || 0).toLocaleString('en-IN')}</dd>
+            <dd className="t-num">₹{Number(profile.budget || 0).toLocaleString('en-IN')}</dd>
           </div>
         </dl>
-        <div className="flatmate-profile__lifestyle">
-          <span className="flatmate-profile__label">Lifestyle</span>
-          <div className="flatmate-profile__chips">
+        {(profile.lifestyle || []).length > 0 && (
+          <div className="flatmate-profile__chips" aria-label="Lifestyle preferences">
             {(profile.lifestyle || []).map((preference) => (
-              <span key={preference}>{preference}</span>
+              <Chip key={preference} variant="accent">{preference}</Chip>
             ))}
           </div>
-        </div>
-        <p className="flatmate-profile__bio">{profile.bio}</p>
+        )}
+        {profile.bio && <p className="flatmate-profile__bio">{profile.bio}</p>}
         {!isDeckPreview && (
-          <Button variant="secondary" onClick={() => onView(profile)}>View profile details</Button>
+          <div className="discovery-card__actions">
+            <Button fullWidth onClick={() => onView(profile)} size="sm" variant="secondary">
+              View profile
+            </Button>
+            {onMessage && (
+              <Button disabled={messageLoading} fullWidth onClick={() => onMessage(profile)} size="sm" variant="primary">
+                {messageLoading ? 'Starting…' : 'Message'}
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </Card>

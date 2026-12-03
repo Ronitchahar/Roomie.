@@ -1,9 +1,9 @@
-import Button from './Button.jsx'
-import Card from './Card.jsx'
+import { Button, Chip, SearchInput } from './ui/index.js'
+import RoomieSelect from './RoomieSelect.jsx'
 
 const AMENITIES = ['Furnished', 'Laundry', 'Parking', 'Pet friendly', 'Outdoor space']
 
-function FlatFilters({ filters, onChange, onSubmit, onClear }) {
+function FlatFilters({ filters, onChange, onSubmit, onClear, autoFocusLocation = false }) {
   function updateFilter(key, value) {
     onChange({ ...filters, [key]: value })
   }
@@ -17,88 +17,83 @@ function FlatFilters({ filters, onChange, onSubmit, onClear }) {
   }
 
   return (
-    <Card as="form" className="role-home__card flat-filters" onSubmit={onSubmit}>
-      <div className="role-home__section-heading">
-        <div>
-          <p className="role-home__eyebrow">FILTERS</p>
-          <h2>Find a place that fits</h2>
-        </div>
-      </div>
+    <form className="discovery-filters" onSubmit={onSubmit}>
+      <SearchInput
+        autoFocus={autoFocusLocation}
+        label="Location"
+        maxLength={100}
+        onChange={(event) => updateFilter('location', event.target.value)}
+        onClear={() => updateFilter('location', '')}
+        placeholder="City or neighborhood"
+        value={filters.location}
+      />
 
-      <label className="flat-filters__field flat-filters__location">
-        <span>Location</span>
-        <input
-          type="search"
-          value={filters.location}
-          onChange={(event) => updateFilter('location', event.target.value)}
-          placeholder="City or neighborhood"
-        />
-      </label>
-
-      <div className="flat-filters__grid">
-        <label className="flat-filters__field">
+      <div className="discovery-filters__grid">
+        <label className="discovery-filters__field">
           <span>Rent range</span>
-          <select
+          <RoomieSelect
             value={filters.rentRange}
-            onChange={(event) => updateFilter('rentRange', event.target.value)}
-          >
-            <option value="any">Any rent</option>
-            <option value="under-10000">Under ₹10,000</option>
-            <option value="10000-15000">₹10,000–₹15,000</option>
-            <option value="over-15000">₹15,000+</option>
-          </select>
+            onChange={(value) => updateFilter('rentRange', value)}
+            options={[
+              { value: 'any', label: 'Any rent' },
+              { value: 'under-10000', label: 'Under ₹10,000' },
+              { value: '10000-15000', label: '₹10,000–₹15,000' },
+              { value: 'over-15000', label: '₹15,000+' },
+            ]}
+          />
         </label>
 
-        <label className="flat-filters__field">
+        <label className="discovery-filters__field">
           <span>Property type</span>
-          <select
+          <RoomieSelect
             value={filters.propertyType}
-            onChange={(event) => updateFilter('propertyType', event.target.value)}
-          >
-            <option value="any">Any type</option>
-            <option value="room">Room</option>
-            <option value="apartment">Apartment</option>
-            <option value="studio">Studio</option>
-            <option value="house">House</option>
-          </select>
+            onChange={(value) => updateFilter('propertyType', value)}
+            options={[
+              { value: 'any', label: 'Any type' },
+              { value: 'room', label: 'Room' },
+              { value: 'apartment', label: 'Apartment' },
+              { value: 'studio', label: 'Studio' },
+              { value: 'house', label: 'House' },
+            ]}
+          />
         </label>
 
-        <label className="flat-filters__field flat-filters__bedrooms">
+        <label className="discovery-filters__field discovery-filters__full">
           <span>Bedrooms</span>
-          <select
+          <RoomieSelect
             value={filters.bedrooms}
-            onChange={(event) => updateFilter('bedrooms', event.target.value)}
-          >
-            <option value="any">Any number</option>
-            <option value="studio">Studio</option>
-            <option value="1">1 bedroom</option>
-            <option value="2">2 bedrooms</option>
-            <option value="3-plus">3+ bedrooms</option>
-          </select>
+            onChange={(value) => updateFilter('bedrooms', value)}
+            options={[
+              { value: 'any', label: 'Any number' },
+              { value: 'studio', label: 'Studio' },
+              { value: '1', label: '1 bedroom' },
+              { value: '2', label: '2 bedrooms' },
+              { value: '3-plus', label: '3+ bedrooms' },
+            ]}
+          />
         </label>
       </div>
 
-      <fieldset className="flat-filters__amenities">
+      <fieldset className="discovery-filters__fieldset">
         <legend>Must-have amenities</legend>
-        <div className="flat-filters__amenity-list">
+        <div className="discovery-filters__chips">
           {AMENITIES.map((amenity) => (
-            <label className="flat-filters__amenity" key={amenity}>
-              <input
-                type="checkbox"
-                checked={filters.amenities.includes(amenity)}
-                onChange={() => toggleAmenity(amenity)}
-              />
-              <span>{amenity}</span>
-            </label>
+            <Chip
+              key={amenity}
+              onClick={() => toggleAmenity(amenity)}
+              selected={filters.amenities.includes(amenity)}
+            >
+              {amenity}
+            </Chip>
           ))}
         </div>
       </fieldset>
 
-      <div className="flat-filters__actions">
-        <Button type="submit">Show matching homes</Button>
-        <Button onClick={onClear} type="button" variant="secondary">Clear filters</Button>
+      <div className="discovery-filters__actions">
+        <Button fullWidth type="submit">Show matching homes</Button>
+        <Button fullWidth onClick={onClear} size="sm" type="button" variant="ghost">Clear filters</Button>
       </div>
-    </Card>
+    </form>
   )
 }
 

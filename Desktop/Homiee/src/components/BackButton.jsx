@@ -2,13 +2,15 @@ import Button from './Button.jsx'
 
 function BackButton({
   onClick,
-  label = 'Back to welcome',
+  label = 'Back',
   variant = 'primary',
   className = '',
+  fullWidth = true,
 }) {
   return (
     <Button
       className={['back-button', className].filter(Boolean).join(' ')}
+      fullWidth={fullWidth}
       onClick={onClick}
       variant={variant}
     >

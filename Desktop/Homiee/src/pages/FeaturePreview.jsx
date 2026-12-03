@@ -1,4 +1,5 @@
 import Card from '../components/Card.jsx'
+import Button from '../components/Button.jsx'
 import RoleHomeLayout from '../components/RoleHomeLayout.jsx'
 
 function FeaturePreview({
@@ -10,9 +11,16 @@ function FeaturePreview({
   notice = 'This is a UI preview. Nothing is live or saved.',
   backLabel = 'Back',
   onBack,
+  userId,
+  profile,
+  onProfile,
+  onChat,
+  unreadChatCount,
+  onAction,
+  actionLabel,
 }) {
   return (
-    <RoleHomeLayout backLabel={backLabel} onBack={onBack} role={role}>
+    <RoleHomeLayout role={role} userId={userId} profile={profile} onProfile={onProfile} onChat={onChat} unreadChatCount={unreadChatCount} backLabel={backLabel} onBack={onBack}>
       <Card as="section" className="role-home__card role-home__preview" aria-labelledby="preview-title">
         <p className="role-home__eyebrow">{eyebrow}</p>
         <h1 id="preview-title">{title}</h1>
@@ -23,6 +31,11 @@ function FeaturePreview({
           </ul>
         )}
         <p className="role-home__notice">{notice}</p>
+        {onAction && actionLabel && (
+          <Button fullWidth onClick={onAction} size="md" variant="primary">
+            {actionLabel}
+          </Button>
+        )}
       </Card>
     </RoleHomeLayout>
   )

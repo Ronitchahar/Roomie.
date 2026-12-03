@@ -1,5 +1,11 @@
+import UiButton from './ui/Button.jsx'
+
 function Button({
   variant = 'primary',
+  size = 'md',
+  loading = false,
+  icon = null,
+  fullWidth = true,
   className = '',
   type = 'button',
   children,
@@ -10,9 +16,18 @@ function Button({
     .join(' ')
 
   return (
-    <button className={classes} type={type} {...props}>
+    <UiButton
+      className={classes}
+      fullWidth={fullWidth}
+      icon={icon}
+      loading={loading}
+      size={size}
+      type={type}
+      variant={variant}
+      {...props}
+    >
       {children}
-    </button>
+    </UiButton>
   )
 }
 

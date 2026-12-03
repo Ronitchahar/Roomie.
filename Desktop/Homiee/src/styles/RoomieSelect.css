@@ -1,0 +1,159 @@
+.roomie-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.roomie-select__trigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.roomie-select__trigger:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-surface-muted);
+}
+
+.roomie-select__trigger:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.roomie-select__trigger:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.roomie-select__trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roomie-select__trigger > span.is-placeholder {
+  color: var(--color-text-subtle);
+}
+
+.roomie-select__trigger svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.roomie-select__trigger[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.roomie-select__menu {
+  position: fixed;
+  z-index: 10000;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  animation: roomie-select-in var(--dur-fast) var(--ease-out) both;
+  -webkit-overflow-scrolling: touch;
+}
+
+.roomie-select__menu.is-closing {
+  pointer-events: none;
+  animation: roomie-select-out var(--dur-fast) ease-in both;
+}
+
+.roomie-select__option {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px 11px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.roomie-select__option:hover,
+.roomie-select__option:focus-visible {
+  outline: none;
+  background: var(--color-surface-muted);
+}
+
+.roomie-select__option.is-selected {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.roomie-select__check {
+  flex: 0 0 auto;
+  color: var(--color-accent);
+  font-size: 15px;
+}
+
+@keyframes roomie-select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes roomie-select-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roomie-select__trigger,
+  .roomie-select__trigger svg,
+  .roomie-select__menu {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}

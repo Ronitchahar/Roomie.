@@ -1,0 +1,5 @@
+[functions.roomie-ai]
+verify_jwt = false
+
+[functions.roomie-push]
+verify_jwt = true

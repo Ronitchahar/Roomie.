@@ -1,5 +1,5 @@
-import Button from './Button.jsx'
-import Card from './Card.jsx'
+import { Button, Chip, SearchInput } from './ui/index.js'
+import RoomieSelect from './RoomieSelect.jsx'
 
 function FlatmateFilters({
   filters,
@@ -7,6 +7,7 @@ function FlatmateFilters({
   onChange,
   onSubmit,
   onClear,
+  autoFocusLocation = false,
 }) {
   function updateFilter(key, value) {
     onChange({ ...filters, [key]: value })
@@ -21,74 +22,68 @@ function FlatmateFilters({
   }
 
   return (
-    <Card as="form" className="role-home__card flatmate-filters" onSubmit={onSubmit}>
-      <div className="role-home__section-heading">
-        <div>
-          <p className="role-home__eyebrow">FILTERS</p>
-          <h2>Find a good fit</h2>
-        </div>
-      </div>
+    <form className="discovery-filters" onSubmit={onSubmit}>
+      <SearchInput
+        autoFocus={autoFocusLocation}
+        label="Location or name"
+        maxLength={100}
+        onChange={(event) => updateFilter('location', event.target.value)}
+        onClear={() => updateFilter('location', '')}
+        placeholder="City or neighborhood"
+        value={filters.location}
+      />
 
-      <label className="flatmate-filters__field">
-        <span>Location</span>
-        <input
-          type="search"
-          value={filters.location}
-          onChange={(event) => updateFilter('location', event.target.value)}
-          placeholder="City or neighborhood"
-        />
-      </label>
-
-      <div className="flatmate-filters__grid">
-        <label className="flatmate-filters__field">
+      <div className="discovery-filters__grid">
+        <label className="discovery-filters__field">
           <span>Monthly budget</span>
-          <select
+          <RoomieSelect
             value={filters.budget}
-            onChange={(event) => updateFilter('budget', event.target.value)}
-          >
-            <option value="any">Any budget</option>
-            <option value="under-9000">Up to ₹9,000</option>
-            <option value="9001-12000">₹9,001–₹12,000</option>
-            <option value="over-12000">Over ₹12,000</option>
-          </select>
+            onChange={(value) => updateFilter('budget', value)}
+            options={[
+              { value: 'any', label: 'Any budget' },
+              { value: 'under-9000', label: 'Up to ₹9,000' },
+              { value: '9001-12000', label: '₹9,001–₹12,000' },
+              { value: 'over-12000', label: 'Over ₹12,000' },
+            ]}
+          />
         </label>
 
-        <label className="flatmate-filters__field">
+        <label className="discovery-filters__field">
           <span>Occupation</span>
-          <select
+          <RoomieSelect
             value={filters.occupation}
-            onChange={(event) => updateFilter('occupation', event.target.value)}
-          >
-            <option value="any">Any occupation</option>
-            <option value="design">Arts &amp; design</option>
-            <option value="education">Education</option>
-            <option value="healthcare">Healthcare</option>
-            <option value="technology">Technology</option>
-          </select>
+            onChange={(value) => updateFilter('occupation', value)}
+            options={[
+              { value: 'any', label: 'Any occupation' },
+              { value: 'design', label: 'Arts & design' },
+              { value: 'education', label: 'Education' },
+              { value: 'healthcare', label: 'Healthcare' },
+              { value: 'technology', label: 'Technology' },
+            ]}
+          />
         </label>
       </div>
 
-      <fieldset className="flatmate-filters__lifestyle">
+      <fieldset className="discovery-filters__fieldset">
         <legend>Lifestyle preferences</legend>
-        <div className="flatmate-filters__options">
+        <div className="discovery-filters__chips">
           {lifestyleOptions.map((preference) => (
-            <label className="flatmate-filters__option" key={preference}>
-              <input
-                type="checkbox"
-                checked={filters.lifestyle.includes(preference)}
-                onChange={() => toggleLifestyle(preference)}
-              />
-              <span>{preference}</span>
-            </label>
+            <Chip
+              key={preference}
+              onClick={() => toggleLifestyle(preference)}
+              selected={filters.lifestyle.includes(preference)}
+            >
+              {preference}
+            </Chip>
           ))}
         </div>
       </fieldset>
 
-      <div className="flatmate-filters__actions">
-        <Button type="submit">Show matching profiles</Button>
-        <Button onClick={onClear} type="button" variant="secondary">Clear filters</Button>
+      <div className="discovery-filters__actions">
+        <Button fullWidth type="submit">Show matching profiles</Button>
+        <Button fullWidth onClick={onClear} size="sm" type="button" variant="ghost">Clear filters</Button>
       </div>
-    </Card>
+    </form>
   )
 }
 

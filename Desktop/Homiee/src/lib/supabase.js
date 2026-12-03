@@ -13,7 +13,9 @@ export const supabase = isSupabaseConfigured
 
 export function requireSupabase() {
   if (!supabase) {
-    throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.')
+    const error = new Error('Service is currently unavailable.')
+    error.code = 'SERVICE_UNAVAILABLE'
+    throw error
   }
   return supabase
 }

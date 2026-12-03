@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
-import Button from './Button.jsx'
-import Card from './Card.jsx'
+import { Button, EmptyState } from './ui/index.js'
 import '../styles/SwipeDeck.css'
 
 const SWIPE_THRESHOLD = 90
@@ -77,16 +76,16 @@ function SwipeDeck({
 
   if (!activeItem) {
     return (
-      <Card className="swipe-deck__empty">
-        <span className="swipe-deck__empty-icon" aria-hidden="true">✦</span>
-        <h3>{emptyTitle}</h3>
-        <p>{emptyDescription}</p>
-        <Button onClick={onReset} variant="secondary">Start over</Button>
-      </Card>
+      <EmptyState
+        action={{ label: 'Start over', onClick: onReset, variant: 'secondary' }}
+        description={emptyDescription}
+        icon="✦"
+        title={emptyTitle}
+      />
     )
   }
 
-  const rotation = Math.max(-18, Math.min(18, dragOffset / 18))
+  const rotation = Math.max(-12, Math.min(12, dragOffset / 20))
   const horizontalOffset = exitAction === 'interested'
     ? '115vw'
     : exitAction === 'skip'
@@ -102,7 +101,7 @@ function SwipeDeck({
           </div>
         )}
         <div
-          className={`swipe-deck__active${isDragging ? ' is-dragging' : ''}`}
+          className={`swipe-deck__active${isDragging ? ' is-dragging' : ''}${exitAction ? ' is-exiting' : ''}`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -119,22 +118,22 @@ function SwipeDeck({
               style={{ opacity: Math.min(Math.abs(dragOffset) / SWIPE_THRESHOLD, 1) }}
               aria-hidden="true"
             >
-              {dragOffset > 0 ? 'INTERESTED' : 'SKIP'}
+              {dragOffset > 0 ? 'LIKE' : 'PASS'}
             </span>
           )}
         </div>
       </div>
 
       <div className="swipe-deck__actions">
-        <Button onClick={() => requestDecision('skip')} variant="secondary">
-          <span aria-hidden="true">×</span> Skip
+        <Button fullWidth onClick={() => requestDecision('skip')} size="md" variant="secondary">
+          Pass
         </Button>
-        <Button onClick={() => requestDecision('interested')}>
-          <span aria-hidden="true">♡</span> Interested
+        <Button fullWidth onClick={() => requestDecision('interested')} size="lg" variant="primary">
+          Like
         </Button>
       </div>
       <p className="swipe-deck__hint" aria-live="polite">
-        {activeIndex + 1} of {items.length} · Swipe or drag to explore
+        {activeIndex + 1} of {items.length} · Swipe or tap to explore
       </p>
     </section>
   )
